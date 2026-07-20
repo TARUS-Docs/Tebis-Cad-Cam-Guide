@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tebis CAD/CAM - Tarus Applications Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0f172a',
+                            panel: '#1e293b',
+                            border: '#334155',
+                            text: '#cbd5e1',
+                            heading: '#f8fafc',
+                            accent: '#38bdf8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        .nav-tab {
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            border-right: 4px solid transparent;
+        }
+        .dark .nav-tab.active {
+            background-color: rgba(56, 189, 248, 0.1); 
+            color: #38bdf8; 
+            font-weight: 700;
+            border-right: 4px solid #38bdf8;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        
+        /* Custom styling for emphasis boxes */
+        .step-box {
+            background-color: rgba(30, 41, 59, 0.5);
+            border-left: 4px solid #38bdf8;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+    </style>
+</head>
+<body class="bg-dark-bg text-dark-text font-sans flex h-screen overflow-hidden">
+
+    <nav class="w-72 bg-slate-900 border-r border-dark-border flex flex-col h-full flex-shrink-0 z-10 shadow-lg hidden md:flex">
+        <div class="p-6 border-b border-dark-border bg-slate-950">
+            <h1 class="text-2xl font-bold tracking-tight text-sky-400">Tebis Guide</h1>
+            <p class="text-xs text-slate-400 mt-1 uppercase font-semibold tracking-wider">Tarus Applications</p>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto py-4">
+            <div class="px-6 mb-2 text-xs font-bold text-slate-500 uppercase tracking-wider">System & Prep</div>
+            <ul class="space-y-1 mb-6">
+                <li class="nav-tab active block px-6 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-300" data-target="tab-general">General Setup & Basics</li>
+            </ul>
+
+            <div class="px-6 mb-2 text-xs font-bold text-slate-500 uppercase tracking-wider">Programming workflows</div>
+            <ul class="space-y-1">
+                <li class="nav-tab block px-6 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-300" data-target="tab-2d">2D & 2.5D Milling</li>
+                <li class="nav-tab block px-6 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-300" data-target="tab-3axis">3-Axis Surface Milling</li>
+                <li class="nav-tab block px-6 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-300" data-target="tab-3plus2">3+2 Axis (Positional)</li>
+                <li class="nav-tab block px-6 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-300" data-target="tab-5axis">5-Axis (Simultaneous)</li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto relative bg-dark-bg p-8 pb-24">
+        
+        <!-- ========================================== -->
+        <!-- TAB 1: GENERAL SETUP & BASICS              -->
+        <!-- ========================================== -->
+        <div id="tab-general" class="tab-content active max-w-5xl mx-auto">
+            <header class="mb-10">
+                <h2 class="text-4xl font-extrabold text-dark-heading mb-4">General Setup & System Basics</h2>
+                <p class="text-lg text-slate-400">Everything needed to prep models, set up virtual machines, build tool holders, and establish data topologies exactly as trained. <strong>Read this section carefully if you are a new user.</strong></p>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <!-- The Golden Rule -->
+                <div class="bg-sky-900/20 rounded-xl shadow-md border border-sky-800/50 p-6">
+                    <h3 class="text-xl font-bold text-sky-400 border-b border-sky-800/50 pb-2 mb-4">The Golden Rule (Mouse Clicks)</h3>
+                    <p class="text-base text-sky-300 mb-4 font-semibold bg-sky-950/50 p-3 rounded border border-sky-800">If the software isn't doing what you want, you probably forgot to Middle-Click to confirm your selection.</p>
+                    <ul class="list-disc list-inside space-y-3 text-sm text-slate-300">
+                        <li><strong class="text-white">Left-Click:</strong> Select or Highlight an item.</li>
+                        <li><strong class="text-sky-400 bg-sky-900/40 px-1 py-0.5 rounded">Middle-Mouse (Scroll Wheel): CONFIRM.</strong> You MUST press this after selecting surfaces, drawing lines, or picking elements.</li>
+                        <li><strong class="text-white">Right-Click:</strong> Context menus, edit functions, or deselecting.</li>
+                        <li><strong class="text-white">Bottom Filters:</strong> Before clicking any geometry, look at the bottom toolbar. Make sure the <em>Point</em>, <em>Curve</em>, or <em>Surface</em> filter is clicked ON, otherwise you can't select what you are aiming at.</li>
+                    </ul>
+                </div>
+                
+                <!-- Box Measurement & Probing -->
+                <div class="bg-dark-panel rounded-xl shadow-md border border-dark-border p-6">
+                    <h3 class="text-lg font-bold text-dark-heading border-b border-dark-border pb-2 mb-4">Geometry Analysis (Box & Probing)</h3>
+                    <p class="text-sm text-slate-300 mb-3">To find the overall dimensions of your model or stock material for your initial setup:</p>
+                    <div class="step-box">
+                        <ol class="list-decimal list-inside space-y-2 text-sm text-slate-300">
+                            <li>Open the right-side menu and click <strong>Geometry analysis</strong>.</li>
+                            <li>Select the <strong>Box</strong> tool.</li>
+                            <li><strong>Left-click</strong> the folder containing your part (e.g., O15) or drag a window over the part.</li>
+                            <li>Tebis will draw a bounding box and display the total XYZ dimensions.</li>
+                        </ol>
+                    </div>
+                    <p class="text-sm text-slate-400 mt-2"><em>Probing Tip:</em> You can also use the <strong>Dimension -> Coord</strong> tool to place points directly on CAD surfaces and get absolute XYZ coordinates. This is useful for building touch-probe routines for the Tarus machine controller.</p>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+
+                <!-- DATA PREP & TOPOLOGY -->
+                <div class="bg-dark-panel rounded-xl shadow-md border border-dark-border p-6">
+                    <h3 class="text-2xl font-bold text-dark-heading mb-2">1. Data Prep & Creating Topologies</h3>
+                    <p class="text-sm text-slate-400 mb-6 bg-slate-900/50 p-3 rounded border border-slate-700"><strong>CRITICAL:</strong> Never program directly off the original import file. Always copy the data and stitch it into a "Topology" so it acts as one solid, selectable object.</p>
+                    
+                    <h4 class="font-bold text-sky-300 text-lg mb-2">Step A: Folder Structure</h4>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-300 ml-2 mb-6">
+                        <li>Locate your imported IGES/STEP data in the Cam Tree. It is usually in the <strong>O15 - Original Import Data</strong> folder.</li>
+                        <li><strong>Right-click</strong> the Original Import Data folder, click <strong>Copy</strong>.</li>
+                        <li><strong>Right-click</strong> your working CAM folder (usually <strong>O20</strong>), click <strong>Insert -> In</strong>. </li>
+                        <li>Deactivate (hide) the O15 folder by clicking its eye icon. Your original data is now protected.</li>
+                    </ol>
+
+                    <h4 class="font-bold text-sky-300 text-lg mb-2">Step B: Stitching the Topology</h4>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-300 ml-2 mb-6">
+                        <li>With the O20 data active on screen, go to the top menu: <strong>3D Design -> Top (Topology) -> Create</strong>.</li>
+                        <li>Drag a selection window over the entire vehicle body.</li>
+                        <li>In the dialogue box, set the <strong>Capture Area</strong> to <code class="bg-slate-800 px-2 py-0.5 rounded text-sky-300 font-bold border border-slate-600">0.010 mm</code>. </li>
+                        <li>Click <strong>OK</strong>. This permanently sews all touching surfaces into one single selectable block.</li>
+                    </ol>
+
+                    <h4 class="font-bold text-sky-300 text-lg mb-2">Step C: Separating Glass & Details (Remove Tool)</h4>
+                    <p class="text-sm text-slate-300 mb-2">To program the clay body separately from the glass or grille, you must remove those specific surfaces from the topology block.</p>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-300 ml-2">
+                        <li>Go to <strong>3D Design -> Topology -> Remove</strong>.</li>
+                        <li><strong>Left-click</strong> the windshield, side glass, or grille surfaces. </li>
+                        <li><strong>Middle-click</strong> to confirm the removal.</li>
+                        <li><em>Tip:</em> Create a new folder named "Glass Finish". Right-click it, select Edit, and click those separated glass surfaces. Middle-click to move them out of the body folder entirely.</li>
+                    </ol>
+                </div>
+
+                <!-- V4.1 NC JOB SETUP -->
+                <div class="bg-dark-panel rounded-xl shadow-md border border-dark-border p-6">
+                    <h3 class="text-2xl font-bold text-dark-heading mb-2">2. V4.1 NC Job Manager & Virtual Machine Setup</h3>
+                    <p class="text-sm text-slate-400 mb-6">In V4.1, the Job Manager and Cam Tree are identical. Here is the step-by-step to start a new job and mount the car to the virtual Tarus machine.</p>
+                    
+                    <h4 class="font-bold text-white text-lg mb-2 border-b border-slate-700 pb-1">Phase 1: Part & Origins</h4>
+                    <div class="step-box mb-6">
+                        <ol class="list-decimal list-inside space-y-3 text-sm text-slate-300">
+                            <li>In the Cam Tree, right-click and select <strong>New NC machining</strong> (Name it "Setup 1"). </li>
+                            <li>Double-click it to open the four tabs: Overview, Elements, Machine, Tools.</li>
+                            <li>Go to the <strong>Elements</strong> tab. Click the <strong>+</strong> button to add a <strong>Part</strong>. </li>
+                            <li><strong>Left-click</strong> your active O20 CAM folder (or the physical topology on screen), then <strong>Middle-click</strong> to confirm.</li>
+                            <li>Under <strong>Reference points</strong>, click <strong>Add new reference point</strong>. Name it "G54 Pickup". </li>
+                            <li>Set your setup plane to XY. <strong>Left-click</strong> your physical origin point on the model, then <strong>Middle-click</strong> to confirm.</li>
+                        </ol>
+                    </div>
+
+                    <h4 class="font-bold text-white text-lg mb-2 border-b border-slate-700 pb-1">Phase 2: Machine Kinematics & Positioning</h4>
+                    <div class="step-box">
+                        <ol class="list-decimal list-inside space-y-3 text-sm text-slate-300">
+                            <li>Switch to the <strong>Machine</strong> tab.</li>
+                            <li>Select your specific Tarus machine from the list (e.g., <em>tar_mm5_814tarus</em>). Click OK.</li>
+                            <li>Click the <strong>Change setup</strong> button (top toolbar). This opens the virtual machine bay view.</li>
+                            <li>You will likely see the car laying sideways on the table. Use the manual move tools at the top: <strong>Transform component</strong>, <strong>Move</strong>, or <strong>Absolute positioning</strong>.</li>
+                            <li><em>Crucial Step:</em> To stand the car upright, select the center <strong>Manual Rotate</strong> tool. </li>
+                            <li>Type in <code class="bg-slate-800 px-2 py-0.5 rounded text-pink-400 font-bold border border-slate-600">90</code> or <code class="bg-slate-800 px-2 py-0.5 rounded text-pink-400 font-bold border border-slate-600">180</code> degrees on the correct axis (usually X or Y) and hit enter until the car sits flush on the virtual table. Click OK.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- CUSTOM TOOL HOLDERS -->
+                <div class="bg-indigo-900/20 border border-indigo-800/50 rounded-xl shadow-md p-6">
+                    <h3 class="text-2xl font-bold text-indigo-400 mb-2">3. Creating Custom Tool Holders from 3D Models</h3>
+                    <p class="text-sm text-indigo-200/80 mb-6">If you import a 3D solid of a holder, you must extract a 2D half-profile curve to put it into the Tebis library. This is a multi-step wireframe process.</p>
+                    
+                    <div class="space-y-6 text-sm text-slate-300">
+                        <div class="bg-indigo-950/30 p-4 rounded border border-indigo-800/50">
+                            <h4 class="font-bold text-indigo-300 text-lg mb-3">Step A: Extracting & Cleaning the Curve</h4>
+                            <ol class="list-decimal list-inside space-y-2">
+                                <li>Select <strong>Cut</strong> (top toolbar). Left-click the solid body, then pick an intersecting plane (e.g., XZ) to slice it perfectly in half. Middle-click to confirm. You now have 2D curves.</li>
+                                <li>Delete the left half of the curve (you only need the right outer profile to spin a tool).</li>
+                                <li>Use the <strong>Break</strong> tool (Right-click -> <em>On Element</em>) to snap away internal screw holes or unnecessary inside geometry.</li>
+                                <li>Use the <strong>Limit</strong> tool to perfectly square off the top and bottom flat edges. </li>
+                                <li>Finally, use the <strong>Link</strong> tool. Left-click your first line, then left-click the others, and Middle-click to join everything into one continuous green profile line.</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="bg-indigo-950/30 p-4 rounded border border-indigo-800/50">
+                            <h4 class="font-bold text-indigo-300 text-lg mb-3">Step B: Orienting & Measuring</h4>
+                            <ol class="list-decimal list-inside space-y-2">
+                                <li>Use <strong>Rotate</strong> to stand the curve completely vertical (e.g., 270 degrees on the X-axis). </li>
+                                <li>Use <strong>Move</strong> to grab the bottom-center point of the curve and place it at Absolute X0 Y0 Z0.</li>
+                                <li>Go to <strong>Geometry analysis -> Dimension -> Coord</strong>. </li>
+                                <li>Left-click the very top of the curve to get the <em>Total Length</em>.</li>
+                                <li>Left-click the shoulder (where the spindle sits) to get the <em>Projection Length</em>. Write these numbers down.</li>
+                            </ol>
+                        </div>
+
+                        <div class="bg-indigo-950/30 p-4 rounded border border-indigo-800/50">
+                            <h4 class="font-bold text-indigo-300 text-lg mb-3">Step C: Building the Holder in the Library</h4>
+                            <ol class="list-decimal list-inside space-y-2">
+                                <li>Go to <strong>Machine Technology -> Tools -> O20 Holders</strong>. </li>
+                                <li>Right-click the correct taper category (e.g., HSK63) -> <strong>New -> Holder -> Mill/drill holder -> Basic holder</strong>.</li>
+                                <li>Click the <strong>Contour</strong> button and Left-click your cleaned 2D curve. Middle-click to confirm.</li>
+                                <li>Enter the Total Length and Projection Length you measured earlier.</li>
+                                <li>Set <em>Connection above</em> (e.g., HSK63) and <em>Connection below</em> (e.g., PG 15 IN for a Powrgrip). Assign the brand name (e.g., Rego Fix) and save.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: 2D & 2.5D MILLING                   -->
+        <!-- ========================================== -->
+        <div id="tab-2d" class="tab-content max-w-4xl mx-auto">
+            <header class="mb-8">
+                <h2 class="text-4xl font-extrabold text-dark-heading mb-2">2D & 2.5D Milling</h2>
+                <p class="text-lg text-slate-400">Standard operations for wireframe following, drilling, and simple profile cuts.</p>
+            </header>
+
+            <div class="bg-dark-panel rounded-xl shadow-md border border-dark-border overflow-hidden">
+                <div class="bg-slate-800/80 p-4 border-b border-dark-border">
+                    <h3 class="font-bold text-slate-200">Standard Curve Milling Setup</h3>
+                </div>
+                <div class="p-6 text-slate-300 text-sm space-y-4">
+                    <p class="bg-slate-900/50 p-3 rounded border border-slate-700 text-sky-200">Before starting, ensure your Job, Part, and Machine are set up (See Tab 1).</p>
+                    
+                    <ol class="list-decimal list-inside space-y-3">
+                        <li>Right-click your active Job in the Cam Tree -> <strong>New Operation</strong> -> <strong>2.5D Milling -> Curve Milling</strong>.</li>
+                        <li><strong>CRITICAL:</strong> Look at the bottom of the screen. Activate the <strong>Curve filter</strong> (looks like a squiggly line).</li>
+                        <li><strong>Left-click</strong> the 2D wireframe line you want to cut. Press the <strong>Middle-Mouse button</strong> to confirm your selection.</li>
+                        <li>Click the <strong>Tool</strong> tab in the operation window. Select your flat or bullnose cutter.</li>
+                        <li>Click the <strong>Parameters/Path</strong> tab. Set your cutter compensation (Left, Right, or Center of the line).</li>
+                        <li>Assign your <strong>Z-Top</strong> (the height where the tool starts cutting) and <strong>Z-Bottom</strong> (the final depth).</li>
+                        <li>If the material is thick and you need multiple passes, find <strong>Depth Step</strong> and enter your stepdown value (e.g., 5mm).</li>
+                        <li>Click <strong>Start / Calculate</strong>.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: 3-AXIS SURFACE MILLING              -->
+        <!-- ========================================== -->
+        <div id="tab-3axis" class="tab-content max-w-4xl mx-auto">
+            <header class="mb-8">
+                <h2 class="text-4xl font-extrabold text-dark-heading mb-2">3-Axis Surface Milling</h2>
+                <p class="text-lg text-slate-400">Complex 3D surfacing (Face Milling). Heavily details how to draw boundaries, set angle limits, and keep the tool safely down on the part.</p>
+            </header>
+
+            <div class="bg-dark-panel rounded-xl shadow-md border border-dark-border overflow-hidden">
+                
+                <!-- Core 3-Axis Path -->
+                <div class="bg-slate-800/80 p-4 border-b border-dark-border">
+                    <h3 class="font-bold text-slate-200 text-lg">Step 1: Face Milling & Stepovers</h3>
+                </div>
+                <div class="p-6 text-slate-300 text-sm space-y-4">
+                    <ol class="list-decimal list-inside space-y-3">
+                        <li>Right-click the Job -> <strong>New Operation</strong> -> <strong>3D Milling</strong> -> <strong>Face milling surfaces</strong>.</li>
+                        <li><strong>Left-click</strong> your topology block (or drag a box over specific faces) and <strong>Middle-click</strong> to confirm. Select your ball mill in the Tool tab.</li>
+                        <li>Open the <strong>Path Definition</strong> tab. Change the top right Mode to <strong>Axis parallel</strong> (this creates standard straight-line sweeping passes).</li>
+                        <li>Under <strong>Cut Division</strong>: Set Mode to "Multiple cut via stepover". Enter a Stepover width. (e.g., <code class="bg-slate-800 px-1 rounded text-sky-400">1.5mm</code> for fast passes, <code class="bg-slate-800 px-1 rounded text-sky-400">0.8mm</code> for high finish).</li>
+                        <li>Under <strong>Sorting</strong>: Set to <strong>Lace cut</strong> (zigzag style) to minimize lifts.</li>
+                    </ol>
+                </div>
+
+                <!-- Custom Boundary Creation (NEW) -->
+                <div class="bg-sky-900/40 p-4 border-b border-sky-800/50 border-t">
+                    <h3 class="font-bold text-sky-300 text-lg">Step 2: Drawing Custom Boundaries (Milling Areas)</h3>
+                    <p class="text-xs text-sky-200 mt-1">How to draw points on the model data to build a boundary for the cutter path to stay within.</p>
+                </div>
+                <div class="p-6 text-slate-300 text-sm space-y-4">
+                    <p class="mb-2">If you only want to cut a specific feature (like a door handle recess) without cutting the whole car, you must draw a wireframe boundary:</p>
+                    <div class="step-box">
+                        <ol class="list-decimal list-inside space-y-3">
+                            <li>Exit the NC Job temporarily. Go to the top CAD menu and select <strong>Wireframe -> Curve</strong> (or `Draw -> Curve`).</li>
+                            <li>Look at the bottom toolbar: Ensure the <strong>Surface</strong> and <strong>Point</strong> snap filters are clicked ON.</li>
+                            <li><strong>Left-click</strong> points directly onto the 3D model surface, tracing the exact outline of the area you want the tool to stay inside.</li>
+                            <li>Continue clicking around the feature until you connect back to the start. The shape <strong>must</strong> be a closed, continuous loop. Middle-click to finish.</li>
+                            <li><em>(Optional):</em> If you drew multiple separate lines, select the <strong>Link</strong> tool. Left-click the first line, then the next, until the whole boundary is highlighted green. Middle-click to unite them.</li>
+                            <li>Re-open your 3D Face Milling operation. Go to the <strong>Area Limitation</strong> menu.</li>
+                            <li>Click the <strong>Milling Areas</strong> button.</li>
+                            <li><strong>Left-click</strong> the boundary curve you just drew, then <strong>Middle-click</strong> to confirm. The toolpath is now locked inside this shape.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Angle Limits -->
+                <div class="bg-slate-800/80 p-4 border-b border-dark-border border-t">
+                    <h3 class="font-bold text-slate-200 text-lg">Step 3: Limiting by Angles (Steepness)</h3>
+                </div>
+                <div class="p-6 text-slate-300 text-sm space-y-4">
+                    <p>To stop the tool from dropping down steep vertical walls (like doors) while cutting a flat roof:</p>
+                    <ol class="list-decimal list-inside space-y-2">
+                        <li>Inside Path Definition, open the <strong>Angle</strong> section.</li>
+                        <li>Set <strong>Origin: 0</strong> and <strong>Angle: 90</strong>.</li>
+                        <li>Set the limit bounds. For example, setting it to <strong>Min 0, Max 30</strong> forces the toolpath to ONLY calculate on flat surfaces (0 to 30 degrees of tilt), ignoring vertical walls.</li>
+                    </ol>
+                </div>
+
+                <!-- Optimization & Safety -->
+                <div class="bg-emerald-900/20 p-4 border-b border-emerald-800/50 border-t">
+                    <h3 class="font-bold text-emerald-400 text-lg">Step 4: Optimization & Connections (Keeping the Tool Down)</h3>
+                    <p class="text-xs text-emerald-300 mt-1">This prevents the machine from jumping up to the clearance plane after every single pass.</p>
+                </div>
+                <div class="p-6 text-slate-300 text-sm space-y-4">
+                    <ol class="list-decimal list-inside space-y-3">
+                        <li>Open the <strong>Connections</strong> tab.</li>
+                        <li>Set a high, safe <strong>Retract Z value</strong> (e.g., <code class="bg-slate-800 px-1 rounded text-emerald-400">250 mm</code>) and a <strong>Safety distance</strong> (e.g., <code class="bg-slate-800 px-1 rounded text-emerald-400">50 mm</code>) to clear the large clay model during repositioning.</li>
+                        <li>Change the <strong>Connection Path</strong> dropdown from "Orthogonal" to <strong class="text-emerald-400 bg-emerald-950 px-1 rounded">Direct</strong>.</li>
+                        <li>Open the <strong>Optimization</strong> sub-menu.</li>
+                        <li>Change Optimization mode from "Off" to <strong class="text-emerald-400 bg-emerald-950 px-1 rounded">Field</strong>. (Combined with Direct connections, this forces the tool to feed straight across the surface into the next cut without lifting).</li>
+                        <li><em>Dictate the Start:</em> Click the <strong>Starting Point</strong> icon. Select a specific corner arrow (e.g., Front-Right). This forces the lace cut to begin exactly where you want it.</li>
+                        <li>Click Start to calculate.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: 3+2 AXIS (POSITIONAL)               -->
+        <!-- ========================================== -->
+        <div id="tab-3plus2" class="tab-content max-w-4xl mx-auto">
+            <header class="mb-8">
+                <h2 class="text-4xl font-extrabold text-dark-heading mb-2">3+2 Axis (Positional 5-Axis)</h2>
+                <p class="text-lg text-slate-400">Indexing the machine head to a fixed, tilted angle before running standard toolpaths.</p>
+            </header>
+            <div class="bg-dark-panel rounded-xl shadow-md border border-dark-border p-6 text-slate-300 text-sm space-y-6">
+                
+                <div class="space-y-3">
+                    <h3 class="font-bold text-white text-lg border-b border-slate-700 pb-1">1. Create the Setup Plane</h3>
+                    <p>Before making an operation, you must tell Tebis which way the tool needs to tilt.</p>
+                    <ul class="list-disc list-inside ml-2 space-y-2">
+                        <li>Go to <strong>Setup Direction / Planes</strong> in the top CAD menu.</li>
+                        <li>Create a new plane. <strong>Left-click</strong> the specific slanted face on the model you want to cut. Middle-click.</li>
+                        <li>Tebis aligns the Z-axis of this new plane perfectly perpendicular to that face. Save the plane (e.g., "Left Fender Plane").</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-3">
+                    <h3 class="font-bold text-white text-lg border-b border-slate-700 pb-1">2. Assign Plane to Operation</h3>
+                    <ul class="list-disc list-inside ml-2 space-y-2">
+                        <li>Create your 2.5D or 3D Milling operation.</li>
+                        <li>In the operation header, look for the <strong>Setup Direction</strong> dropdown. Change it from XY to your newly created "Left Fender Plane".</li>
+                    </ul>
+                </div>
+
+                <div class="bg-amber-900/30 border border-amber-700/50 p-4 rounded space-y-2">
+                    <h3 class="font-bold text-amber-500 text-lg">3. CRITICAL: Rotary Clearances</h3>
+                    <p class="text-amber-200">Because the head will physically swing to this new angle before cutting, it needs massive clearance to avoid smashing into the car body during the rotation.</p>
+                    <p class="text-amber-200">In the <strong>Connections</strong> tab, ensure your Retract plane is incredibly high (e.g., Z 300+), or use a Safety Sphere parameter.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: 5-AXIS SIMULTANEOUS                 -->
+        <!-- ========================================== -->
+        <div id="tab-5axis" class="tab-content max-w-4xl mx-auto">
+            <header class="mb-8">
+                <h2 class="text-4xl font-extrabold text-dark-heading mb-2">5-Axis Simultaneous Milling</h2>
+                <p class="text-lg text-slate-400">Full 5-axis motion utilizing Guide Surfaces, Lead Angles, and Unwind prevention.</p>
+            </header>
+
+            <div class="bg-dark-panel rounded-xl shadow-md border border-dark-border overflow-hidden">
+                <div class="bg-purple-900/30 p-4 border-b border-purple-800/50">
+                    <h3 class="font-bold text-purple-300 text-lg">Step 1: Setup & Tool Direction (Lead/Lag)</h3>
+                </div>
+                <div class="p-6 text-slate-300 text-sm space-y-4">
+                    <ol class="list-decimal list-inside space-y-3">
+                        <li>Create a <strong>New Operation -> 5-Axis Milling -> Face milling surfaces</strong>. Left-click your body surfaces, Middle-click to confirm.</li>
+                        <li>Go to the <strong>Tool and coordinates</strong> (or Tool Direction) tab.</li>
+                        <li><strong>Set Lead Angle:</strong> Change Mode to "Constant" and enter an angle (e.g., 15 degrees). This tilts the tool forward so the center tip doesn't drag.</li>
+                    </ol>
+                </div>
+
+                <div class="bg-slate-800/80 p-4 border-b border-dark-border border-t">
+                    <h3 class="font-bold text-slate-200 text-lg">Step 2: Normal to Component vs. Guide Surface</h3>
+                </div>
+                <div class="p-6 text-slate-300 text-sm space-y-4">
+                    <p>In the Tool Direction tab, you have a Mode dropdown for how the tool stays oriented:</p>
+                    <ul class="list-disc list-inside ml-2 space-y-3">
+                        <li><strong>Normal to component:</strong> The tool stays perpendicular to the car body itself.</li>
+                        <li><strong>Normal to guide element:</strong> (Crucial for undercuts). 
+                            <div class="ml-6 mt-2 bg-slate-900/50 p-3 rounded border border-slate-700">
+                                <em>How to use:</em> Exit the job. Use the CAD tools to draw a simple custom 3D surface intersecting your part at the angle you want the tool to stay locked to. Re-enter the job, set mode to Guide Element, Left-click your drawn dummy surface, and Middle-click. The tool will now tilt relative to that dummy surface instead of the car body.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-rose-900/30 p-4 border-b border-rose-800/50 border-t">
+                    <h3 class="font-bold text-rose-300 text-lg">Step 3: Machine Limits & Preventing "Unwinds"</h3>
+                </div>
+                <div class="p-6 text-slate-300 text-sm space-y-4">
+                    <div class="step-box">
+                        <ol class="list-decimal list-inside space-y-3">
+                            <li>Go to <strong>Optimization</strong>. Turn <strong>Collision Avoidance</strong> to ON (this allows the head to automatically tilt away from holder crashes).</li>
+                            <li><strong>Manual Tilt Check:</strong> Click the <strong>Check tilt direction</strong> icon at the top. Type in degrees (e.g., -15 or -90) to visually verify how the dummy head will position itself.</li>
+                            <li><strong>Limit the Axes:</strong> Find the <strong>Machine Limits</strong> section. Change <strong>Axis Preference</strong> from "Automatic" to <strong class="text-rose-400">Positive</strong> or <strong class="text-rose-400">Negative</strong>. This forces the C-Axis to stay in one quadrant.</li>
+                            <li>Calculate and run the <strong>Machine Simulation</strong>.</li>
+                            <li>Watch the axis graph at the bottom. If you see sheer vertical lines on the C-axis, the machine is "unwinding" (spinning 360 degrees rapidly). Adjust your Axis Preference to fix this before posting to the floor.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Tab Switching Logic -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const tabs = document.querySelectorAll(".nav-tab");
+            const contents = document.querySelectorAll(".tab-content");
+
+            tabs.forEach(tab => {
+                tab.addEventListener("click", () => {
+                    tabs.forEach(t => t.classList.remove("active"));
+                    contents.forEach(c => c.classList.remove("active"));
+
+                    tab.classList.add("active");
+
+                    const targetId = tab.getAttribute("data-target");
+                    document.getElementById(targetId).classList.add("active");
+                });
+            });
+        });
+    </script>
+</body>
+</html>
