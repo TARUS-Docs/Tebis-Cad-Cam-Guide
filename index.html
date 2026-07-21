@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tebis CAD/CAM - Tarus Applications Guide</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', "Liberation Mono", "Courier New", 'monospace'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#fefce8', 100: '#fef9c3', 200: '#fef08a', 300: '#fde047', 400: '#facc15', 500: '#FFCB05', 600: '#00274C', 700: '#001f3d', 800: '#00182f', 900: '#000f1f', 
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .val { @apply bg-primary-50 text-primary-900 border-2 border-primary-200 font-black px-2 py-0.5 rounded-md shadow-sm mx-1 text-[13px] tracking-wide inline-block; }
+        .ui { @apply font-bold text-slate-700; }
+        kbd { @apply bg-white border border-slate-300 text-slate-800 rounded-md px-2 py-0.5 text-xs font-sans font-bold shadow-[0_2px_0_rgba(203,213,225,1)] mx-1; }
+        .badge { @apply inline-block px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded border border-primary-300 bg-primary-100 text-primary-900 shadow-sm mb-4; }
+        .nav-link.bg-primary-600 { border-left: 4px solid #FFCB05; }
+        .bg-primary-600.text-white.p-4.flex.items-center { border-bottom: 3px solid #FFCB05; }
+        .bg-primary-600.text-white.p-4.flex.items-center > span.text-3xl { color: #FFCB05 !important; opacity: 1 !important; text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+        .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 20px; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .step-card { position: relative; } 
+        body:not(.edit-mode) .injected-tool { display: none !important; }
+        body.edit-mode .step-card { border: 2px solid transparent; transition: all 0.2s; }
+        body.edit-mode .step-card:hover { box-shadow: 0 0 0 2px #fde047; }
+        body.edit-mode .step-card.is-editing { outline: 2px dashed #10b981; outline-offset: 4px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); z-index: 10; }
+        [contenteditable="true"] { outline: none; border-radius: 4px; min-height: 1.5em; transition: all 0.2s; }
+        .editable-body[contenteditable="true"] { background-color: #f8fafc; box-shadow: inset 0 0 0 1px #cbd5e1; padding: 1rem; }
+        .editable-title[contenteditable="true"], .editable-num[contenteditable="true"] { background-color: rgba(255,255,255,0.15); padding: 0 0.5rem; }
+        .activity-cell ul { list-style-type: disc !important; padding-left: 1.25rem !important; margin-top: 0.5rem; margin-bottom: 0.5rem; }
+        .activity-cell ul li { margin-bottom: 0.35rem; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex h-screen overflow-hidden relative">
+
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900 bg-opacity-50 z-40 hidden md:hidden" onclick="toggleSidebar()"></div>
+
+    <aside id="sidebar" class="w-72 bg-slate-900 text-white flex-shrink-0 h-full flex flex-col shadow-xl z-50 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 ease-in-out">
+        <div class="p-6 bg-slate-950 border-b border-slate-800 flex justify-between items-start">
+            <div class="w-full pr-2">
+                <h1 class="text-xl font-black tracking-tight text-white leading-tight">Tebis CAD/CAM</h1>
+                <p class="text-xs text-slate-400 mt-1 font-medium">Tarus Applications Guide</p>
+                <div class="mt-4 bg-slate-800 border-l-4 border-l-primary-500 border-y border-r border-slate-700 rounded-r-lg p-3 shadow-md w-full">
+                    <div class="flex flex-col">
+                        <span class="font-bold text-slate-400 uppercase tracking-widest text-[10px] mb-1">Last Updated</span>
+                        <span id="doc-date" class="text-white font-mono font-bold text-sm">Today</span>
+                    </div>
+                </div>
+            </div>
+            <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white p-1 -mt-1 -mr-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto sidebar-scroll py-4 px-3 space-y-1" id="nav-menu">
+            <div class="px-4 mb-2 mt-2 text-[10px] font-black text-slate-500 uppercase tracking-wider">System & Prep</div>
+            <button onclick="switchTab('tab-general')" class="nav-link w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-white bg-primary-600 shadow-md transition-all text-left">General Setup & Basics</button>
+
+            <div class="px-4 mb-2 mt-4 text-[10px] font-black text-slate-500 uppercase tracking-wider">Programming</div>
+            <button onclick="switchTab('tab-2d')" class="nav-link w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all text-left">2D & 2.5D Milling</button>
+            <button onclick="switchTab('tab-3axis')" class="nav-link w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all text-left">3-Axis Surface Milling</button>
+            <button onclick="switchTab('tab-3plus2')" class="nav-link w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all text-left">3+2 Axis (Positional)</button>
+            <button onclick="switchTab('tab-5axis')" class="nav-link w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all text-left">5-Axis (Simultaneous)</button>
+
+            <div class="my-3 border-t border-slate-700 mx-2"></div>
+            <button onclick="switchTab('tab-activity')" class="nav-link w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all text-left">
+                <svg class="w-5 h-5 mr-3 opacity-75" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> Activity Log
+            </button>
+            <div class="my-3 border-t border-slate-700 mx-2"></div>
+            <button onclick="switchTab('tab-tutorial')" class="nav-link w-full flex items-center px-4 py-3 text-sm font-bold rounded-lg text-primary-300 hover:text-white hover:bg-slate-800 transition-all text-left border border-slate-700 bg-slate-950">
+                <svg class="w-5 h-5 mr-3 opacity-100 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Editor Tutorial & Help
+            </button>
+        </nav>
+        
+        <div class="p-4 border-t border-slate-800 space-y-3">
+            <button id="editModeToggle" onclick="toggleGlobalEditMode()" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 px-4 rounded-lg flex justify-center items-center transition shadow text-sm">Enable Edit Mode</button>
+            <button id="downloadGuideBtn" onclick="downloadGuide()" class="w-full bg-primary-600 hover:bg-primary-500 text-white font-bold py-2 px-4 rounded-lg justify-center items-center transition shadow text-sm hidden">Save Master Guide</button>
+            <div class="pt-2 text-center text-slate-500 mt-2 text-[10px]">Interactive Standard Procedure <br>&copy; TarusNC Docs</div>
+        </div>
+    </aside>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-50 relative scroll-smooth flex flex-col">
+        <div class="md:hidden bg-slate-900 text-white p-4 flex items-center shadow-md sticky top-0 z-30 flex-shrink-0">
+            <button onclick="toggleSidebar()" class="mr-4 text-slate-300 hover:text-white focus:outline-none p-1"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+            <h1 class="text-lg font-black tracking-tight leading-tight truncate">Tebis CAD/CAM</h1>
+        </div>
+
+        <div class="max-w-4xl w-full mx-auto py-6 px-4 md:py-10 md:px-8 pb-32">
+            
+            <div id="tab-general" class="tab-content active">
+                <span class="badge">System & Prep</span>
+                <h2 class="text-3xl font-black text-slate-900 mb-8 tracking-tight">General Setup & System Basics</h2>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">i</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Tebis Portals & Support</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Access <a href="https://support.tebis.com/s/" target="_blank" class="text-primary-600 hover:underline font-bold">Community & Forums</a> for troubleshooting specific machining issues.</li>
+                            <li>Access <a href="https://www.tebis.com/en/mytebis" target="_blank" class="text-primary-600 hover:underline font-bold">MyTebis Downloads</a> to retrieve annual license updates.</li>
+                            <li>To update your license, download the new <kbd>.flu</kbd> or <kbd>.lic</kbd> file, open <strong>Tebis Starter</strong>, go to <strong>Configuration -> License Management</strong>, and point it to the downloaded file.</li>
+                        </ol>
+                        <div class="bg-slate-100 border-l-4 border-slate-400 p-3 rounded mt-2 shadow-sm">
+                            <span class="font-black text-[10px] text-slate-500 uppercase tracking-widest block mb-1">Download Portal Credentials</span>
+                            <span class="text-xs text-slate-600 font-medium block">Username: <kbd>ZIDDGMZIZCF</kbd></span>
+                            <span class="text-xs text-slate-600 font-medium block mt-1">Password: <kbd>89b893b6</kbd></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">!</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">The Golden Rule (Mouse Clicks & Filters)</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Use <span class="ui">Left-Click</span> to highlight or select an item on the screen.</li>
+                            <li>You MUST use <span class="ui text-primary-600">Middle-Mouse (Scroll Wheel Click)</span> to CONFIRM the selection. If the software is ignoring you, you forgot to middle-click.</li>
+                            <li>Use <span class="ui">Right-Click</span> to access context menus or deselect an item.</li>
+                            <li>Look at the very BOTTOM of your screen. You must explicitly toggle your selection filters (Point, Curve, Surface) ON or OFF before aiming at geometry.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">01</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Data Prep & Creating Topologies</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Locate your imported IGES/STEP data in the Cam Tree. It is usually in the <span class="ui">O15 - Original Import Data</span> folder.</li>
+                            <li>Right-click the Original Import Data folder, click <span class="ui">Copy</span>.</li>
+                            <li>Right-click your working CAM folder (usually <span class="ui">O20</span>), click <span class="ui">Insert -> In</span>. Deactivate (hide) the O15 folder by clicking its eye icon.</li>
+                            <li>With the O20 data active on screen, go to the top menu: <span class="ui">3D Design -> Top (Topology) -> Create</span>.</li>
+                            <li>Drag a selection window over the entire vehicle body.</li>
+                            <li>In the dialogue box, set the Capture Area to <span class="val">0.010 mm</span>. Click <span class="ui">OK</span>. This permanently sews all touching surfaces into one single selectable block.</li>
+                            <li>To separate glass, go to <span class="ui">3D Design -> Topology -> Remove</span>. Left-click the windshield/glass surfaces, then Middle-click to confirm removal.</li>
+                        </ol>
+                        <div class="bg-slate-100 border-l-4 border-slate-400 p-3 rounded mt-2 shadow-sm">
+                            <span class="font-black text-[10px] text-slate-500 uppercase tracking-widest block mb-1">Critical</span>
+                            <span class="text-xs text-slate-600 font-medium">Never program directly off the original import file. Always copy the data and stitch it into a "Topology" so it acts as one solid, selectable object.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">02</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Geometry Analysis (Box) & Dimensions</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>To find the exact size of a blank needed, open the right-side menu and click <span class="ui">Geometry analysis</span>.</li>
+                            <li>Select the <span class="ui">Box</span> tool.</li>
+                            <li>Left-click the folder containing your part (e.g., O15) in the Cam Tree, or drag a window over the part.</li>
+                            <li>Tebis will draw a bounding box and display the total XYZ dimensions. You can insert these values into your job setup notes.</li>
+                            <li>To find a specific XYZ point on the model, go to <span class="ui">Dimension -> Coord</span>. Left-click the surface to get absolute coordinates.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">03</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Covering Holes & Open Areas (SurfPlus Fill)</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Go to <span class="ui">3D Design -> SurfPlus -> Fill</span> to cover holes so your cutter doesn't plunge into them.</li>
+                            <li>Select the topology body.</li>
+                            <li>Click <span class="ui">Apply</span>. Green lines will show where connecting curves can be placed.</li>
+                            <li>Use <span class="ui">Fill quadrangles</span> to patch standard 4-sided openings.</li>
+                            <li>Use <span class="ui">Fill n-edges</span> to patch remaining complex areas.</li>
+                        </ol>
+                        <div class="bg-slate-100 border-l-4 border-slate-400 p-3 rounded mt-2 shadow-sm">
+                            <span class="font-black text-[10px] text-slate-500 uppercase tracking-widest block mb-1">Tip</span>
+                            <span class="text-xs text-slate-600 font-medium">Fill large areas first, then small ones! Use the "Trap" selection function to grab multiple areas at once, or the "Holes" parameter to grab cutout walls.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">04</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Creating Custom Tool Holders from 2D DXF</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Import your 2D DXF tool outline. If it's a solid, select <span class="ui">Cut</span> (top toolbar), Left-click the solid body, pick an intersecting plane (e.g., XZ) to slice it in half, and Middle-click to confirm.</li>
+                            <li>Delete the left half of the curve. You only need the right outer profile to spin a tool.</li>
+                            <li>Use the <span class="ui">Break</span> tool to snap away internal screw holes or unnecessary inside geometry. Left click to snap.</li>
+                            <li>Use the <span class="ui">Limit</span> tool to perfectly square off the top and bottom flat edges against a plane.</li>
+                            <li>Use the <span class="ui">Link</span> tool. Left-click your first line, then left-click the others, and Middle-click to join everything into one continuous green profile line.</li>
+                            <li>Use <span class="ui">Rotate</span> to stand the curve completely vertical (e.g., 270 degrees on X). Use <span class="ui">Move</span> to grab the bottom-center point of the curve and place it at Absolute X0 Y0 Z0.</li>
+                            <li>Go to <span class="ui">Machine Technology -> Tools -> O20 Holders</span>. Right-click the correct taper category (e.g., HSK63) -> <span class="ui">New -> Holder -> Mill/drill holder -> Basic holder</span>.</li>
+                            <li>Click the <span class="ui">Contour</span> button and Left-click your cleaned 2D curve. Middle-click to confirm.</li>
+                            <li>Enter the Total Length and Projection Length using the <span class="ui">Dimension -> Coord</span> measurements you took. Assign connection ends (e.g. PG 15 IN) and save.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">i</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">V4.1 Global Edits & Tips</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li><strong>Standardized Flow:</strong> When creating a new job, the top area dictates the flow: Technology -> Function Group -> Function -> Strategy.</li>
+                            <li><strong>Global Parameter Checking:</strong> Click one hierarchy level up to the main NC program editor. This opens a list of ALL parameter values across ALL NC Jobs to quickly check speeds and feeds without opening each job.</li>
+                            <li><strong>Globally Exchange a Tool:</strong> Go to the Tools section -> Click Manage tool sets. Right-click the broken tool, select Substitute, and choose in NCJob.</li>
+                            <li><strong>Exclude Cutters from Collision:</strong> Open Job Manager -> Overview -> Checking parameters. Uncheck the Cutter option. Useful for threading operations with incomplete CAD holes.</li>
+                            <li><strong>Documenting Setups (Planning Mode):</strong> In an NC operation, click and hold the "Show/hide machine" button in the SimuBar and select Activate planning mode.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-2d" class="tab-content">
+                <span class="badge">Programming</span>
+                <h2 class="text-3xl font-black text-slate-900 mb-8 tracking-tight">2D & 2.5D Milling</h2>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">01</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Create the NC Job & Virtual Machine Setup</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Open the <span class="ui">Job Manager</span> (top toolbar). Click <span class="ui">New NC machining</span>.</li>
+                            <li>In the <span class="ui">Elements</span> tab, assign the Part (Left-click model -> Middle-click) and the Blank (Left-click bounding box -> Middle-click).</li>
+                            <li>Go to the <span class="ui">Machine</span> tab and select your specific Tarus machine kinematic head (e.g. tar_mm5_814tarus).</li>
+                            <li>Go back to <span class="ui">Elements -> Reference points -> Add new reference point</span>. Name it "G54". Set setup plane to XY. Left-click a corner of your stock, Middle-click to confirm.</li>
+                            <li>Click the <span class="ui">Change setup</span> button (top toolbar in the Job Manager) to open the virtual machine bay view.</li>
+                            <li>Select the center <span class="ui">Manual Rotate</span> tool to stand the car upright if it is laying sideways. Type in <span class="val">90</span> or <span class="val">180</span> degrees on the correct axis (X or Y) and hit enter until the car sits flush on the virtual table. Click OK.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">02</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Create Operation & Select Geometry</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Right-click your new Job in the Job Manager -> <span class="ui">New Operation -> 2.5D Milling</span> (or Curve Milling).</li>
+                            <li>In the dialogue, click the arrow next to the curve selection box.</li>
+                            <li>Ensure the <span class="ui">Curve filter</span> (bottom of screen) is active.</li>
+                            <li>Left-click the 2D line you want to cut. Press the Middle-Mouse Button to confirm.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">03</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Tooling, Depths, & Calculation</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Click the <span class="ui">Tool</span> tab. Select your Flat or Bullnose cutter from the library.</li>
+                            <li>In the <span class="ui">Parameters/Path</span> tab, set your compensation (Left/Right/Center of the line).</li>
+                            <li>Enter your Z-Top (Starting height) and Z-Bottom (Total depth).</li>
+                            <li>If taking multiple depth cuts, look for <span class="ui">Depth Step</span> and enter a value (e.g., 5mm per pass).</li>
+                            <li>Click <span class="ui">Start/Calculate</span>. Run the machine simulation to verify.</li>
+                        </ol>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="tab-3axis" class="tab-content">
+                <span class="badge">Programming</span>
+                <h2 class="text-3xl font-black text-slate-900 mb-8 tracking-tight">3-Axis Surface Milling</h2>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">01</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Setup Job & Select Surfaces</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Follow the standard procedure to create your NC Job and G54 origin.</li>
+                            <li>Right-click the Job -> <span class="ui">New Operation -> 3D Milling -> Face milling surfaces</span>.</li>
+                            <li>Click the arrow next to <span class="ui">Surfaces</span>. Drag a box over your car model, or Left-click specific faces. Middle-click to confirm selection.</li>
+                            <li>Go to the <span class="ui">Tool</span> tab and select your Ball Cutter.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">02</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Path Definition (Axis Parallel & Angle Limits)</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Open the <span class="ui">Path Definition</span> tab.</li>
+                            <li>At the top right dropdown, change it to <span class="ui">Axis parallel</span>.</li>
+                            <li>Under <span class="ui">Cut Division</span>, set Mode to "Multiple cut via stepover". Enter a Stepover width of <span class="val">0.800 mm</span> for finishing, or <span class="val">1.500 mm</span> for fast passes.</li>
+                            <li>Under <span class="ui">Sorting</span>, set to <span class="ui">Lace cut</span> to keep the tool down on the part.</li>
+                            <li>Open the <span class="ui">Angle</span> section to limit by steepness. Set Origin: 0. Set Angle: 90. Change limit bounds to Min 0, Max 30 to force the toolpath to ONLY cut the flat roof.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">03</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Drawing Custom Boundaries (Milling Areas)</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>To keep the tool inside a specific area, exit the NC Job temporarily. Go to the top CAD menu and select <span class="ui">Wireframe -> Curve</span>.</li>
+                            <li>Ensure the <span class="ui">Surface</span> and <span class="ui">Point</span> snap filters are clicked ON at the bottom toolbar.</li>
+                            <li>Left-click points directly onto the 3D model surface to trace the outline. Continue clicking until you connect back to the start. Middle-click to finish.</li>
+                            <li>If the extracted curves extend too far, use the <span class="ui">Break</span> tool. Click the curve, then click the exact point to break it. </li>
+                            <li>Alternatively, use the <span class="ui">Limit</span> tool. Select the curve, then select an intersecting plane to instantly cut off the excess line perfectly flush.</li>
+                            <li>Use the <span class="ui">Link</span> tool. Left-click the first segment, left-click the next, and middle-click to sew them into a single continuous green loop.</li>
+                            <li>Re-open your 3D Face Milling operation. Go to <span class="ui">Area Limitation -> Milling Areas</span>. Left-click your linked boundary curve, then Middle-click to confirm.</li>
+                        </ol>
+                        <div class="bg-slate-100 border-l-4 border-slate-400 p-3 rounded mt-2 shadow-sm">
+                            <span class="font-black text-[10px] text-slate-500 uppercase tracking-widest block mb-1">Note</span>
+                            <span class="text-xs text-slate-600 font-medium">The boundary MUST be a completely closed, linked loop for Tebis to recognize it as a valid Milling Area.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">04</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Safe Connections, Starts & Optimization</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Open the <span class="ui">Connections</span> tab.</li>
+                            <li>Set a safe Retract Z value of <span class="val">250.000 mm</span> and a Safety distance of <span class="val">50.000 mm</span> to safely clear large clay models.</li>
+                            <li>Change the Connection Path dropdown from "Orthogonal" to <span class="ui">Direct</span>.</li>
+                            <li>Open the <span class="ui">Optimization</span> sub-menu. Change Optimization mode to <span class="ui">Field</span>. This combination forces the tool to feed straight across the surface into the next cut without lifting repeatedly.</li>
+                            <li>Click the <span class="ui">Starting Point</span> icon. Click the specific corner arrow (e.g., Front-Right) to force Tebis to calculate the Lace Cut beginning exactly there.</li>
+                            <li>Click <span class="ui">Start</span> to calculate.</li>
+                        </ol>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="tab-3plus2" class="tab-content">
+                <span class="badge">Programming</span>
+                <h2 class="text-3xl font-black text-slate-900 mb-8 tracking-tight">3+2 Axis (Positional 5-Axis)</h2>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">01</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Base Job & Machine Setup</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Create your standard NC Job and set your primary G54 origin.</li>
+                            <li>In the Job Manager Machine tab, double-check that your machine model has A/B/C rotary axes enabled.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">02</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Defining the Index Plane (Setup Direction)</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>In the top CAD menu, go to the <span class="ui">Planes</span> or Setup Direction manager.</li>
+                            <li>Create a new plane.</li>
+                            <li>Left-click the specific slanted face on the model you want to cut. Middle-click to confirm.</li>
+                            <li>Save the plane (e.g., "Left Fender Plane"). Tebis automatically aligns the Z-axis perpendicular to that face.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">03</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Create Operation & Connections</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Create a New Operation (2.5D or 3D Milling) inside your Job.</li>
+                            <li>In the operation header, look for the <span class="ui">Setup Direction</span> dropdown. Change it from XY to your new "Left Fender Plane".</li>
+                            <li>Select your curves or surfaces just like a normal 3-axis toolpath.</li>
+                            <li>Open the <span class="ui">Connections</span> tab. Set your Retract plane incredibly high (e.g., Z 300mm) or use a safety sphere to ensure the tool clears the part while the axes index.</li>
+                            <li>Calculate. The post-processor will output the rotary indexing command (CYCLE800 / G68.2).</li>
+                        </ol>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="tab-5axis" class="tab-content">
+                <span class="badge">Programming</span>
+                <h2 class="text-3xl font-black text-slate-900 mb-8 tracking-tight">5-Axis Simultaneous Milling</h2>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">01</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Setup & 5-Axis Operation</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Setup your NC Job, Part, and Blank as usual.</li>
+                            <li>Right-click the Job -> <span class="ui">New Operation -> 5-Axis Milling -> Face Milling Surfaces</span>.</li>
+                            <li>Click the arrow, Left-click your 3D surfaces, Middle-click to confirm.</li>
+                            <li>Under <span class="ui">Path Definition</span>, verify your cut direction (e.g., Axis Parallel) and your stepovers.</li>
+                            <li>Pick your cutting tool (e.g., flat or bullnose cutter).</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">02</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Tool Orientation (Lead & Lag)</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Open the <span class="ui">Tool and coordinates</span> (or Kinematics) tab.</li>
+                            <li>Change Mode to <span class="ui">Normal to component</span> to keep the tool perpendicular to the car body.</li>
+                            <li>Set your <span class="ui">Lead Angle</span> (Mode: Constant) to <span class="val">15</span> degrees. This tilts the tool forward so the center tip doesn't drag on flat areas.</li>
+                            <li>Set your <span class="ui">Tilt/Lag Angle</span> if it needs to lean left/right relative to the surface normal.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">03</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Advanced Guide Surfaces (Preventing Unwinding)</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>If "Normal to component" causes the machine head to flip around violently (unwinding) because the car model has complex, messy surfaces, you must override it.</li>
+                            <li>Change the Mode in Tool Coordinates to <span class="ui">Normal to guide element</span>.</li>
+                            <li>Exit the operation to create a clean guide surface. Go to <span class="ui">Surface -> Create -> Extrude</span> or use a simple primitive shape. Draw a smooth, single surface that roughly follows the flow of the area you are cutting.</li>
+                            <li>Re-open the operation. Select your newly created smooth surface as the guide element. The machine head will now tilt relative to that single clean surface, ignoring the complex topology below it, creating perfectly smooth 5-axis motion.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <span class="text-3xl font-black mr-4 opacity-50 editable-num">04</span>
+                        <h3 class="text-lg font-bold editable-title flex-1">Machine Optimization & Limiting Axes</h3>
+                    </div>
+                    <div class="p-6 text-slate-600 space-y-4 editable-body">
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Click the <span class="ui">Check tilt direction</span> icon at the top of the interface. Type in degrees (e.g., -15 or -90) to visually verify how the dummy head will position itself against the part.</li>
+                            <li>Navigate to the <span class="ui">Optimization</span> sub-menu inside the toolpath.</li>
+                            <li>Turn <span class="ui">Collision Avoidance</span> to ON. This allows Tebis to automatically swing the head out of the way to avoid crashes.</li>
+                            <li>Look for the <span class="ui">Machine Limits</span> section. Check the box to manually define rotary limits matching your physical machine (e.g., C-Axis Min -180, Max 180).</li>
+                            <li>Change <span class="ui">Axis Preference</span> from "Automatic" to <span class="ui">Positive</span> or <span class="ui">Negative</span>. This forces the C-Axis to stay in one quadrant and prevents violent 180-degree flips during calculations.</li>
+                            <li>Calculate the toolpath. Run the <span class="ui">Machine Simulator</span> and watch the Axis Graph at the bottom. If you see sheer vertical lines on the C-Axis graph, the machine is unwinding. Tweak the Axis Preference to fix it.</li>
+                        </ol>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="tab-activity" class="tab-content">
+                <span class="badge">Records</span>
+                <h2 class="text-3xl font-black text-slate-900 mb-8 tracking-tight">Activity & Revision Log</h2>
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 relative">
+                    <div class="bg-primary-600 text-white p-4 flex items-center card-header">
+                        <svg class="w-6 h-6 mr-3 opacity-75" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <h3 class="text-lg font-bold flex-1">Document History</h3>
+                        <button onclick="unlockActivityLog()" class="injected-tool text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full shadow border border-white/30 font-bold transition ml-2">Admin Edit</button>
+                    </div>
+                    <div class="p-0 text-slate-600 text-sm">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200">
+                                        <th class="px-6 py-3 text-xs uppercase font-bold text-slate-500 w-28">Date</th>
+                                        <th class="px-6 py-3 text-xs uppercase font-bold text-slate-500 w-32">Editor</th>
+                                        <th class="px-6 py-3 text-xs uppercase font-bold text-slate-500 w-auto">Changes Made</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activity-table-body" class="divide-y divide-slate-100">
+                                    <tr class="hover:bg-slate-50 transition-colors align-top">
+                                        <td class="px-6 py-4 font-mono text-xs whitespace-nowrap pt-5">Today</td>
+                                        <td class="px-6 py-4 font-bold text-primary-700 pt-5">Admin</td>
+                                        <td class="px-6 py-4 activity-cell pt-5">
+                                            <ul class="space-y-2"><li>Converted original guide into unified Master Template format. Overhauled steps based on video training.</li></ul>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="promptAdminActivity()" class="injected-tool w-full py-4 border-2 border-dashed border-primary-300 text-primary-600 rounded-2xl hover:bg-primary-50 transition font-bold flex justify-center items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg> Add Activity Entry
+                </button>
+            </div>
+
+            <div id="tab-tutorial" class="tab-content">
+                <span class="badge">Help</span>
+                <h2 class="text-3xl font-black text-slate-900 mb-8 tracking-tight">Editor Tutorial & Manual</h2>
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6">
+                    <div class="bg-slate-800 text-white p-4 flex items-center card-header"><h3 class="text-lg font-bold">How to Edit the Master Guide</h3></div>
+                    <div class="p-6 text-slate-600 space-y-4">
+                        <ol class="list-decimal pl-5 space-y-3">
+                            <li><strong>Turn on Edit Mode:</strong> Click the <span class="ui">Enable Edit Mode</span> button in the bottom left corner of the sidebar.</li>
+                            <li><strong>Modify an Existing Step:</strong> Hover over any card, click <span class="ui bg-blue-600 text-white px-2 py-1 rounded shadow">Edit</span> to begin typing. Click <span class="ui bg-green-600 text-white px-2 py-1 rounded shadow">Save</span> when done.</li>
+                            <li><strong>Manage List Items:</strong> Click inside any list step. Use the floating formatting toolbar to <strong>+ Step</strong>, <strong>Move &uarr;/&darr;</strong>, or <strong>Delete</strong> that specific line instantly!</li>
+                            <li><strong>Log Your Activity:</strong> Navigate to the <span class="ui">Activity Log</span> tab, click "Admin Edit" (Password: Passme12).</li>
+                            <li><strong>Save Your Work:</strong> Click the <span class="ui bg-primary-600 text-white px-2 py-1 rounded shadow">Save Master Guide</span> button to download a brand new HTML file.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="format-toolbar" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-4 py-2 rounded-full shadow-2xl flex flex-wrap justify-center items-center gap-x-2 gap-y-1 z-50 transition-all duration-300 translate-y-20 opacity-0 hidden w-[95%] sm:w-auto">
+        <span class="text-xs font-bold text-slate-400 mr-2 hidden sm:inline">Format:</span>
+        <button onclick="execCmd('bold')" class="px-2 py-1 hover:bg-slate-700 rounded font-bold" title="Bold">B</button>
+        <button onclick="execCmd('italic')" class="px-2 py-1 hover:bg-slate-700 rounded italic" title="Italic">I</button>
+        <button onclick="execCmd('insertUnorderedList')" class="px-2 py-1 hover:bg-slate-700 rounded text-sm" title="Bullet List">&bull; List</button>
+        <div class="w-px h-4 bg-slate-700 mx-1"></div>
+        <button onclick="wrapTag('val')" class="px-2 py-1 hover:bg-slate-700 rounded text-xs" title="Highlight Value"><span class="val pointer-events-none">Value</span></button>
+        <button onclick="wrapTag('ui')" class="px-2 py-1 hover:bg-slate-700 rounded text-xs" title="Bold UI Element"><span class="ui pointer-events-none text-white">UI Element</span></button>
+        <button onclick="wrapTag('kbd')" class="px-2 py-1 hover:bg-slate-700 rounded text-xs" title="Keyboard Key"><kbd class="pointer-events-none">Key</kbd></button>
+        <div class="w-px h-4 bg-slate-700 mx-1 hidden sm:block"></div>
+        <span class="text-[10px] text-slate-400 mr-1 uppercase tracking-wider font-bold hidden sm:inline">Step:</span>
+        <button onclick="addListItem()" class="px-2 py-1 bg-green-600 hover:bg-green-500 rounded text-xs font-bold shadow" title="Add Step">+ Step</button>
+        <button onclick="moveListItem(-1)" class="px-2 py-1 bg-slate-600 hover:bg-slate-500 rounded text-xs shadow" title="Move Step Up">&uarr;</button>
+        <button onclick="moveListItem(1)" class="px-2 py-1 bg-slate-600 hover:bg-slate-500 rounded text-xs shadow" title="Move Step Down">&darr;</button>
+        <button onclick="deleteListItem()" class="px-2 py-1 bg-red-600 hover:bg-red-500 rounded text-xs shadow" title="Delete Step">Del</button>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() { initEditTools(); });
+        
+        document.addEventListener('paste', function(e) {
+            if (e.target.closest('[contenteditable="true"]')) {
+                e.preventDefault();
+                const text = (e.originalEvent || e).clipboardData.getData('text/plain');
+                document.execCommand('insertText', false, text);
+            }
+        });
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); document.getElementById('sidebarBackdrop').classList.toggle('hidden'); }
+        
+        function switchTab(tabId) { document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active')); document.querySelectorAll('.nav-link').forEach(link => { link.classList.remove('bg-primary-600', 'text-white', 'shadow-md', 'bg-slate-950'); link.classList.add('text-slate-400'); if(link.innerText.includes("Tutorial")) { link.classList.remove('text-slate-400'); link.classList.add('text-primary-300', 'bg-slate-950'); } }); document.getElementById(tabId).classList.add('active'); const clickedBtn = document.querySelector(`button[onclick="switchTab('${tabId}')"]`); if(clickedBtn) { if(tabId === 'tab-tutorial') { clickedBtn.classList.replace('text-primary-300', 'text-white'); clickedBtn.classList.replace('bg-slate-950', 'bg-primary-600'); } else { clickedBtn.classList.remove('text-slate-400'); clickedBtn.classList.add('bg-primary-600', 'text-white', 'shadow-md'); } } document.querySelector('main').scrollTop = 0; if (window.innerWidth < 768) { const sidebar = document.getElementById('sidebar'); if (sidebar && !sidebar.classList.contains('-translate-x-full')) { sidebar.classList.add('-translate-x-full'); document.getElementById('sidebarBackdrop').classList.add('hidden'); } } }
+        
+        function toggleGlobalEditMode() { document.body.classList.toggle('edit-mode'); const isEdit = document.body.classList.contains('edit-mode'); const btn = document.getElementById('editModeToggle'); const dlBtn = document.getElementById('downloadGuideBtn'); const toolbar = document.getElementById('format-toolbar'); if (isEdit) { btn.innerHTML = 'Disable Edit Mode'; btn.classList.replace('bg-slate-700', 'bg-red-600'); btn.classList.replace('hover:bg-slate-600', 'hover:bg-red-500'); dlBtn.classList.remove('hidden'); toolbar.classList.remove('hidden'); } else { btn.innerHTML = 'Enable Edit Mode'; btn.classList.replace('bg-red-600', 'bg-slate-700'); btn.classList.replace('hover:bg-red-500', 'hover:bg-slate-600'); dlBtn.classList.add('hidden'); const activityTable = document.getElementById('activity-table-body'); if (activityTable && activityTable.classList.contains('is-editing-log')) { activityTable.classList.remove('is-editing-log'); activityTable.querySelectorAll('td[contenteditable]').forEach(td => { td.removeAttribute('contenteditable'); td.classList.remove('bg-white', 'shadow-inner', 'ring-1', 'ring-slate-300', 'rounded-md', 'outline-none'); }); } toolbar.classList.remove('translate-y-0', 'opacity-100'); toolbar.classList.add('translate-y-20', 'opacity-0'); setTimeout(() => toolbar.classList.add('hidden'), 300); document.querySelectorAll('.is-editing').forEach(el => toggleEditCard(el.querySelector('.edit-btn'))); } }
+        
+        function initEditTools() { document.querySelectorAll('.tab-content .step-card').forEach(card => { card.classList.add('relative'); if(card.querySelector('.edit-tools')) return; let toolsHTML = `<div class="space-x-1 flex"><button onclick="moveCard(this, -1)" class="bg-slate-700 text-white px-2 py-1 rounded text-xs shadow hover:bg-slate-600">&uarr;</button><button onclick="moveCard(this, 1)" class="bg-slate-700 text-white px-2 py-1 rounded text-xs shadow hover:bg-slate-600">&darr;</button><button onclick="toggleEditCard(this)" class="bg-blue-600 text-white px-2 py-1 rounded text-xs shadow edit-btn hover:bg-blue-500">Edit</button><button onclick="deleteCard(this)" class="bg-red-600 text-white px-2 py-1 rounded text-xs shadow hover:bg-red-500">Delete</button></div>`; const tools = document.createElement('div'); tools.className = 'edit-tools injected-tool absolute top-3 right-4 z-20 flex items-center'; tools.innerHTML = toolsHTML; card.insertBefore(tools, card.firstChild); if(card.classList.contains('bg-white')) { const ht = card.querySelector('h3'); if(ht) ht.classList.add('editable-title'); const b = card.querySelector('.p-6'); if(b) b.classList.add('editable-body'); const ns = card.querySelector('.opacity-50'); if(ns) ns.classList.add('editable-num'); } else { const ht = card.querySelector('h4'); if(ht) ht.classList.add('editable-title'); const b = card.querySelector('.text-sm'); if(b) b.classList.add('editable-body'); } }); document.querySelectorAll('.tab-content:not(#tab-tutorial):not(#tab-activity)').forEach(tab => { if(tab.querySelector('.add-btns-container')) return; const btnContainer = document.createElement('div'); btnContainer.className = 'injected-tool flex flex-wrap gap-4 mt-6 add-btns-container'; btnContainer.innerHTML = `<button class="flex-1 min-w-[120px] py-3 border-2 border-dashed border-slate-400 text-slate-500 rounded-xl hover:bg-slate-200 hover:text-slate-800 transition font-bold text-xs" onclick="addNewStep(this.closest('.tab-content'))">+ Step Card</button><button class="flex-1 min-w-[120px] py-3 border-2 border-dashed border-primary-300 text-primary-600 rounded-xl hover:bg-primary-50 hover:text-primary-800 transition font-bold text-xs" onclick="addInfoBlock(this.closest('.tab-content'))">+ Info Box</button><button class="flex-1 min-w-[120px] py-3 border-2 border-dashed border-slate-300 text-slate-600 rounded-xl hover:bg-slate-100 hover:text-slate-800 transition font-bold text-xs" onclick="addNoteBlock(this.closest('.tab-content'))">+ Note Box</button><button class="flex-1 min-w-[120px] py-3 border-2 border-dashed border-red-300 text-red-500 rounded-xl hover:bg-red-50 hover:text-red-800 transition font-bold text-xs" onclick="addWarningBlock(this.closest('.tab-content'))">+ Warning Box</button>`; tab.appendChild(btnContainer); }); }
+        
+        function toggleEditCard(btn) { const card = btn.closest('.step-card'); const title = card.querySelector('.editable-title'); const body = card.querySelector('.editable-body'); const num = card.querySelector('.editable-num'); const isEditing = card.classList.toggle('is-editing'); const toolbar = document.getElementById('format-toolbar'); if (isEditing) { btn.innerText = 'Save'; btn.classList.replace('bg-blue-600', 'bg-green-600'); btn.classList.replace('hover:bg-blue-500', 'hover:bg-green-500'); if(title) title.contentEditable = "true"; if(body) body.contentEditable = "true"; if(num) num.contentEditable = "true"; toolbar.classList.remove('translate-y-20', 'opacity-0'); toolbar.classList.add('translate-y-0', 'opacity-100'); } else { btn.innerText = 'Edit'; btn.classList.replace('bg-green-600', 'bg-blue-600'); btn.classList.replace('hover:bg-green-500', 'hover:bg-blue-500'); if(title) title.contentEditable = "false"; if(body) body.contentEditable = "false"; if(num) num.contentEditable = "false"; if(document.querySelectorAll('.is-editing').length === 0 && !document.querySelector('.is-editing-log')) { toolbar.classList.remove('translate-y-0', 'opacity-100'); toolbar.classList.add('translate-y-20', 'opacity-0'); } } }
+        
+        function getSelectedLI() { const sel = window.getSelection(); if(sel.rangeCount > 0) { let node = sel.anchorNode; if(node.nodeType === 3) node = node.parentNode; return node.closest('li'); } return null; }
+        
+        function addListItem() { const li = getSelectedLI(); if(li) { const newLi = document.createElement('li'); newLi.innerHTML = "New step..."; li.parentNode.insertBefore(newLi, li.nextSibling); } else { alert("Click inside an existing list first."); } }
+        
+        function moveListItem(direction) { const li = getSelectedLI(); if(li) { if(direction === -1 && li.previousElementSibling) { li.parentNode.insertBefore(li, li.previousElementSibling); } else if(direction === 1 && li.nextElementSibling) { li.parentNode.insertBefore(li.nextElementSibling, li); } } }
+        
+        function deleteListItem() { const li = getSelectedLI(); if(li && confirm("Delete this step?")) li.remove(); }
+        
+        function moveCard(btn, direction) { const card = btn.closest('.step-card'); if (!card) return; if (direction === -1) { const prev = card.previousElementSibling; if (prev && prev.classList.contains('step-card')) { card.parentNode.insertBefore(card, prev); card.scrollIntoView({behavior: "smooth", block: "center"}); } } else { const next = card.nextElementSibling; if (next && next.classList.contains('step-card')) { card.parentNode.insertBefore(next, card); card.scrollIntoView({behavior: "smooth", block: "center"}); } } }
+        
+        function deleteCard(btn) { if(confirm("Delete this block?")) { btn.closest('.step-card').remove(); if(document.querySelectorAll('.is-editing').length === 0 && !document.querySelector('.is-editing-log')) { document.getElementById('format-toolbar').classList.add('translate-y-20', 'opacity-0'); document.getElementById('format-toolbar').classList.remove('translate-y-0', 'opacity-100'); } } }
+        
+        function addNewStep(tabElement) { const stepHTML = `<div class="bg-white rounded-2xl shadow-md overflow-hidden mb-6 step-card relative"><div class="bg-primary-600 text-white p-4 flex items-center card-header"><span class="text-3xl font-black mr-4 opacity-50 editable-num">#</span><h3 class="text-lg font-bold editable-title flex-1">New Step</h3></div><div class="p-6 text-slate-600 space-y-4 editable-body"><ol class="list-decimal pl-5 space-y-2"><li>Task</li></ol></div></div>`; const tempDiv = document.createElement('div'); tempDiv.innerHTML = stepHTML.trim(); const newCard = tempDiv.firstChild; tabElement.insertBefore(newCard, tabElement.querySelector('.add-btns-container')); initEditTools(); setTimeout(() => { toggleEditCard(newCard.querySelector('.edit-btn')); newCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100); }
+        
+        function addInfoBlock(tabElement) { const blockHTML = `<div class="bg-primary-50 border border-primary-200 border-l-4 border-l-primary-600 p-5 rounded-lg shadow-sm mb-6 step-card relative"><div class="flex justify-between items-start mb-1"><h4 class="font-bold text-primary-800 flex items-center editable-title"><svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>Info</h4></div><div class="text-sm text-primary-900 editable-body"><p>Details here...</p></div></div>`; const tempDiv = document.createElement('div'); tempDiv.innerHTML = blockHTML.trim(); const newBlock = tempDiv.firstChild; tabElement.insertBefore(newBlock, tabElement.querySelector('.add-btns-container')); initEditTools(); setTimeout(() => { toggleEditCard(newBlock.querySelector('.edit-btn')); newBlock.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100); }
+        
+        function addNoteBlock(tabElement) { const blockHTML = `<div class="bg-slate-100 border border-slate-200 border-l-4 border-l-slate-500 p-5 rounded-lg shadow-sm mb-6 step-card relative"><div class="flex justify-between items-start mb-1"><h4 class="font-bold text-slate-800 flex items-center editable-title"><svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>Note</h4></div><div class="text-sm text-slate-700 editable-body"><p>General note here...</p></div></div>`; const tempDiv = document.createElement('div'); tempDiv.innerHTML = blockHTML.trim(); const newBlock = tempDiv.firstChild; tabElement.insertBefore(newBlock, tabElement.querySelector('.add-btns-container')); initEditTools(); setTimeout(() => { toggleEditCard(newBlock.querySelector('.edit-btn')); newBlock.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100); }
+        
+        function addWarningBlock(tabElement) { const blockHTML = `<div class="bg-red-50 border border-red-200 border-l-4 border-l-red-600 p-5 rounded-lg shadow-sm mb-6 step-card relative"><div class="flex justify-between items-start mb-1"><h4 class="font-bold text-red-800 flex items-center editable-title"><svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>Warning</h4></div><div class="text-sm text-red-900 editable-body"><p>Details here...</p></div></div>`; const tempDiv = document.createElement('div'); tempDiv.innerHTML = blockHTML.trim(); const newBlock = tempDiv.firstChild; tabElement.insertBefore(newBlock, tabElement.querySelector('.add-btns-container')); initEditTools(); setTimeout(() => { toggleEditCard(newBlock.querySelector('.edit-btn')); newBlock.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100); }
+        
+        function unlockActivityLog() { if(prompt("Enter Admin Password:") === "Passme12") { const tbody = document.getElementById('activity-table-body'); tbody.classList.add('is-editing-log'); tbody.querySelectorAll('tr').forEach(tr => { if(tr.children.length >= 3) { tr.children[1].contentEditable = "true"; tr.children[1].classList.add('bg-white', 'shadow-inner', 'ring-1', 'ring-slate-300', 'rounded-md', 'outline-none'); tr.children[2].contentEditable = "true"; tr.children[2].classList.add('bg-white', 'shadow-inner', 'ring-1', 'ring-slate-300', 'rounded-md', 'outline-none'); } }); document.getElementById('format-toolbar').classList.remove('hidden', 'translate-y-20', 'opacity-0'); document.getElementById('format-toolbar').classList.add('translate-y-0', 'opacity-100'); alert("Activity Log unlocked."); } else { alert("Incorrect Password."); } }
+        
+        function promptAdminActivity() { if(prompt("Enter Admin Password to Log Activity:") === "Passme12") { const tbody = document.getElementById('activity-table-body'); tbody.classList.add('is-editing-log'); const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' }); const tr = document.createElement('tr'); tr.className = 'hover:bg-slate-50 transition-colors align-top'; tr.innerHTML = `<td class="px-6 py-4 font-mono text-xs whitespace-nowrap pt-5">${date}</td><td class="px-6 py-4 font-bold text-primary-700 bg-white shadow-inner ring-1 ring-slate-300 rounded-md outline-none pt-5" contenteditable="true">Name</td><td class="px-6 py-4 activity-cell bg-white shadow-inner ring-1 ring-slate-300 rounded-md outline-none" contenteditable="true"><ul class="space-y-2"><li>Describe changes...</li></ul></td>`; tbody.insertBefore(tr, tbody.firstChild); document.getElementById('format-toolbar').classList.remove('hidden', 'translate-y-20', 'opacity-0'); document.getElementById('format-toolbar').classList.add('translate-y-0', 'opacity-100'); const dateSpan = document.getElementById('doc-date'); if (dateSpan) dateSpan.innerText = date; } else { alert("Incorrect Password."); } }
+        
+        function execCmd(command) { document.execCommand(command, false, null); }
+        
+        function wrapTag(type) { const selection = window.getSelection(); if (!selection.rangeCount || selection.isCollapsed) { alert("Highlight text first."); return; } const range = selection.getRangeAt(0); let node; if (type === 'val') { node = document.createElement('span'); node.className = 'val'; } else if (type === 'ui') { node = document.createElement('span'); node.className = 'ui'; } else if (type === 'kbd') { node = document.createElement('kbd'); } if (node) { node.appendChild(range.extractContents()); range.insertNode(node); selection.removeAllRanges(); } }
+        
+        function downloadGuide() { 
+            document.querySelectorAll('.is-editing').forEach(card => toggleEditCard(card.querySelector('.edit-btn'))); 
+            const wasEditMode = document.body.classList.contains('edit-mode'); document.body.classList.remove('edit-mode'); 
+            
+            document.querySelectorAll('.injected-tool').forEach(el => el.remove()); 
+            document.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable')); 
+            document.querySelectorAll('[style]').forEach(el => el.removeAttribute('style'));
+
+            const activityTable = document.getElementById('activity-table-body'); 
+            if (activityTable) { 
+                activityTable.classList.remove('is-editing-log'); 
+                activityTable.querySelectorAll('td[contenteditable]').forEach(td => { td.removeAttribute('contenteditable'); td.classList.remove('bg-white', 'shadow-inner', 'ring-1', 'ring-slate-300', 'rounded-md', 'outline-none'); }); 
+            } 
+            const dateSpan = document.getElementById('doc-date'); 
+            if (activityTable && dateSpan) { 
+                const firstRowDate = activityTable.querySelector('tr td:first-child'); 
+                if (firstRowDate) { dateSpan.innerText = firstRowDate.innerText.trim(); } 
+            } 
+            document.querySelectorAll('input[type="text"]').forEach(input => { input.setAttribute('value', input.value); }); 
+            
+            document.getElementById('format-toolbar').classList.add('hidden', 'translate-y-20', 'opacity-0'); 
+            document.getElementById('format-toolbar').classList.remove('translate-y-0', 'opacity-100'); 
+            document.getElementById('downloadGuideBtn').classList.add('hidden'); 
+            
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML; 
+            const blob = new Blob([htmlContent], {type: "text/html;charset=utf-8"}); 
+            const url = URL.createObjectURL(blob); 
+            const a = document.createElement('a'); a.href = url; 
+            a.download = `Master_Guide_Update_${new Date().toISOString().split('T')[0]}.html`; a.click(); URL.revokeObjectURL(url); 
+            setTimeout(() => { initEditTools(); if(wasEditMode) toggleGlobalEditMode(); }, 500);
+        }
+    </script>
+</body>
+</html>
